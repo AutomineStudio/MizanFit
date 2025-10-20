@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Sign-In Debug Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f9fafb;
+            padding: 40px 20px;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2563eb;
+            margin-bottom: 24px;
+        }
+        .section {
+            margin-bottom: 32px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+        .section h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+        .info {
+            background: #dbeafe;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-family: monospace;
+            font-size: 14px;
+            word-break: break-all;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+        .status.good {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status.bad {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        .checklist li {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+        }
+        .checklist li::before {
+            content: "❌";
+            margin-right: 12px;
+            font-size: 18px;
+        }
+        .checklist li.check::before {
+            content: "✅";
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 12px;
+            margin-top: 12px;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .error-log {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-family: monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success-log {
+            background: #dcfce7;
+            color: #166534;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .step {
+            background: white;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+        .step-number {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: #2563eb;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Google Sign-In Debug Tool</h1>
+        
+        <div class="section">
+            <h2>Current Configuration</h2>
+            <div class="info">
+                <strong>Client ID:</strong><br>
+                <span id="clientId">Loading...</span>
+            </div>
+            <div class="info">
+                <strong>Current URL:</strong><br>
+                <span id="currentUrl">Loading...</span>
+            </div>
+            <div class="info">
+                <strong>Browser:</strong> <span id="browser">Loading...</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Quick Checks</h2>
+            <ul class="checklist" id="checklist">
+                <li id="check1">Checking Client ID...</li>
+                <li id="check2">Checking URL format...</li>
+                <li id="check3">Checking Google API...</li>
+                <li id="check4">Checking third-party cookies...</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Test Google Sign-In</h2>
+            <p style="margin-bottom: 16px;">Click the button below to test Google Sign-In. Any errors will appear below.</p>
+            <button onclick="testGoogleSignIn()">🧪 Test Google Sign-In</button>
+            <button onclick="location.reload()">🔄 Reload Debug</button>
+            <div id="testResult"></div>
+        </div>
+
+        <div class="section">
+            <h2>✅ Required Steps in Google Cloud Console</h2>
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Go to Google Cloud Console</strong><br>
+                <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color: #2563eb;">
+                    https://console.cloud.google.com/apis/credentials
+                </a>
+            </div>
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Find your OAuth Client ID</strong><br>
+                Look for the Client ID that ends with: <code>...go7m.apps.googleusercontent.com</code>
+            </div>
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Click on it to edit</strong>
+            </div>
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Add Authorized JavaScript Origin</strong><br>
+                Scroll to "Authorized JavaScript origins"<br>
+                Click "+ ADD URI"<br>
+                Add: <code id="requiredOrigin" style="background: #fef3c7; padding: 4px 8px; border-radius: 4px;">http://localhost:8080</code><br>
+                Click "SAVE"
+            </div>
+            <div class="step">
+                <span class="step-number">5</span>
+                <strong>Wait 1-2 minutes</strong> for changes to take effect, then reload this page
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Common Issues & Solutions</h2>
+            <div style="padding: 12px; background: white; border-radius: 6px; margin-bottom: 12px;">
+                <strong>❌ Error: "origin_mismatch" or "redirect_uri_mismatch"</strong><br>
+                <span style="color: #6b7280;">Solution: Add <code id="currentOrigin"></code> to Authorized JavaScript origins in Google Console</span>
+            </div>
+            <div style="padding: 12px; background: white; border-radius: 6px; margin-bottom: 12px;">
+                <strong>❌ Error: "idpiframe_initialization_failed"</strong><br>
+                <span style="color: #6b7280;">Solution: Enable third-party cookies in browser settings, or try incognito mode</span>
+            </div>
+            <div style="padding: 12px; background: white; border-radius: 6px; margin-bottom: 12px;">
+                <strong>❌ Error: "popup_closed_by_user"</strong><br>
+                <span style="color: #6b7280;">Solution: Make sure popup blockers are disabled for localhost</span>
+            </div>
+            <div style="padding: 12px; background: white; border-radius: 6px;">
+                <strong>❌ Nothing happens when clicking button</strong><br>
+                <span style="color: #6b7280;">Solution: Check browser console (F12) for JavaScript errors</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="script.js"></script>
+    <script>
+        // Display current configuration
+        document.getElementById('clientId').textContent = GOOGLE_CLIENT_ID;
+        document.getElementById('currentUrl').textContent = window.location.href;
+        document.getElementById('currentOrigin').textContent = window.location.origin;
+        document.getElementById('requiredOrigin').textContent = window.location.origin;
+        
+        // Detect browser
+        const ua = navigator.userAgent;
+        let browser = 'Unknown';
+        if (ua.indexOf('Chrome') > -1) browser = 'Chrome';
+        else if (ua.indexOf('Safari') > -1) browser = 'Safari';
+        else if (ua.indexOf('Firefox') > -1) browser = 'Firefox';
+        else if (ua.indexOf('Edge') > -1) browser = 'Edge';
+        document.getElementById('browser').textContent = browser;
+
+        // Run checks
+        setTimeout(() => {
+            // Check 1: Client ID
+            const check1 = document.getElementById('check1');
+            if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com') {
+                check1.textContent = 'Client ID is configured ✓';
+                check1.classList.add('check');
+            } else {
+                check1.textContent = 'Client ID is NOT configured (still using placeholder)';
+            }
+
+            // Check 2: URL
+            const check2 = document.getElementById('check2');
+            const origin = window.location.origin;
+            if (origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
+                check2.textContent = `Running on localhost ✓ (${origin})`;
+                check2.classList.add('check');
+            } else if (origin.startsWith('file://')) {
+                check2.textContent = 'ERROR: Running from file:// - Must use http://localhost:8080';
+            } else {
+                check2.textContent = `Running on: ${origin} (make sure this is added to Google Console)`;
+                check2.classList.add('check');
+            }
+
+            // Check 3: Google API
+            const check3 = document.getElementById('check3');
+            if (window.google && window.google.accounts) {
+                check3.textContent = 'Google API loaded successfully ✓';
+                check3.classList.add('check');
+            } else {
+                check3.textContent = 'Google API not loaded yet (wait a moment and refresh)';
+            }
+
+            // Check 4: Cookies (approximate check)
+            const check4 = document.getElementById('check4');
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                check4.textContent = 'LocalStorage working ✓ (cookies likely enabled)';
+                check4.classList.add('check');
+            } catch (e) {
+                check4.textContent = 'Storage might be blocked - enable cookies';
+            }
+        }, 1000);
+
+        // Test Google Sign-In
+        function testGoogleSignIn() {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = '<div style="margin-top: 16px; padding: 12px; background: #dbeafe; border-radius: 6px;">Testing... Please complete sign-in if popup appears</div>';
+            
+            if (!window.google || !window.google.accounts) {
+                resultDiv.innerHTML = '<div class="error-log">❌ ERROR: Google API not loaded.\n\nWait a few seconds and try again, or check your internet connection.</div>';
+                return;
+            }
+
+            try {
+                // Initialize
+                google.accounts.id.initialize({
+                    client_id: GOOGLE_CLIENT_ID,
+                    callback: (response) => {
+                        try {
+                            const payload = parseJwt(response.credential);
+                            resultDiv.innerHTML = `<div class="success-log">✅ SUCCESS!\n\nGoogle Sign-In is working correctly!\n\nUser Info:\nName: ${payload.name}\nEmail: ${payload.email}\n\nYou can now go back to the login page and it should work!</div>`;
+                        } catch (error) {
+                            resultDiv.innerHTML = `<div class="error-log">❌ ERROR parsing response:\n\n${error.message}\n\n${error.stack}</div>`;
+                        }
+                    }
+                });
+
+                // Try to prompt
+                google.accounts.id.prompt((notification) => {
+                    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+                        resultDiv.innerHTML = `<div class="error-log">❌ ERROR: Google Sign-In not displayed\n\nReason: ${notification.getNotDisplayedReason() || notification.getSkippedReason()}\n\nMost Common Causes:\n1. Missing Authorized JavaScript Origin in Google Console\n2. Third-party cookies blocked\n3. Popup blockers\n4. Already signed in (try incognito mode)\n\nRequired origin: ${window.location.origin}\n\nGo to Google Console and add this URL to Authorized JavaScript origins!</div>`;
+                    }
+                });
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error-log">❌ EXCEPTION:\n\n${error.message}\n\nStack:\n${error.stack}\n\nClient ID: ${GOOGLE_CLIENT_ID}</div>`;
+            }
+        }
+
+        // Parse JWT (copied from script.js)
+        function parseJwt(token) {
+            const base64Url = token.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonPayload);
+        }
+    </script>
+</body>
+</html>
+
